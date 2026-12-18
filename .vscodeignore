@@ -1,0 +1,7 @@
+.vscode/**
+scripts/**
+node_modules/**
+package-lock.json
+**/*.map
+*.vsix
+*.7z

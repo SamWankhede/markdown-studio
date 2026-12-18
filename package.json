@@ -1,0 +1,65 @@
+{
+  "name": "markdown-studio",
+  "displayName": "Markdown Studio",
+  "description": "Opens Markdown (.md) files directly in a full-width preview. Switch to Edit or Source when you want to change the file.",
+  "version": "1.0.0",
+  "icon": "media/icon.png",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Programming Languages", "Other"],
+  "keywords": ["markdown", "md", "wysiwyg", "editor"],
+  "main": "./src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "markdownEditor.editor",
+        "displayName": "Markdown Studio",
+        "selector": [
+          { "filenamePattern": "*.md" },
+          { "filenamePattern": "*.markdown" }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "markdownEditor.openPreview",
+        "title": "Preview",
+        "category": "Markdown Studio"
+      },
+      {
+        "command": "markdownEditor.openSource",
+        "title": "Source",
+        "category": "Markdown Studio"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "markdownEditor.openPreview",
+          "when": "resourceExtname == .md && activeCustomEditorId != markdownEditor.editor",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configurationDefaults": {
+      "workbench.editorAssociations": {
+        "*.md": "markdownEditor.editor",
+        "*.markdown": "markdownEditor.editor"
+      }
+    }
+  },
+  "scripts": {
+    "vendor": "node scripts/copy-vendor.js",
+    "package": "npm run vendor && npx @vscode/vsce package --allow-missing-repository --skip-license"
+  },
+  "dependencies": {
+    "marked": "^18.0.0",
+    "turndown": "^7.2.0",
+    "turndown-plugin-gfm": "^1.0.2"
+  }
+}
