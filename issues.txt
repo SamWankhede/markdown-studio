@@ -1,0 +1,2 @@
+1. I can cut the text but can't paste it in edit mode
+2. Can't edit the table in edit mode
