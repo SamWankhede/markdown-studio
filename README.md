@@ -7,20 +7,37 @@ Markdown Studio opens `.md` and `.markdown` files in a full-width rendered view 
 - **Preview** (default): rendered Markdown, read-only, so viewing never rewrites the file.
 - **Edit**: WYSIWYG editing with a formatting toolbar (bold, italic, strikethrough, inline code, H1–H3, paragraph, bulleted and numbered lists, quote, code block, horizontal rule, link, table).
 - **Source**: opens the file in VS Code's regular text editor in the same tab.
-- Task-list checkboxes, tables, images (relative paths resolve against the document), and YAML front matter shown as a block.
+- Table editing: type directly in cells; with the caret in a table, **+Row / −Row / +Col / −Col** appear in the toolbar.
+- Cut, copy and paste from the keyboard or the right-click menu; pasted Markdown is rendered, or paste it as plain text.
+- Undo and redo, including table changes and checkboxes.
+- Keyboard shortcuts for formatting, headings, lists and list indentation, plus find in the rendered view.
+- Task-list checkboxes (tick them in Edit mode), tables, images (relative paths resolve against the document), and YAML front matter shown as a block.
 - Links: single-click in Preview (middle-click also works); Ctrl/Cmd+click in Edit. `#anchor` links scroll within the document, `.md`/file links open the target file, and web/mail links open externally.
 - Edits made in another editor for the same file sync back into the view live.
 
 ## Keyboard and mouse
 
+On macOS, use Cmd instead of Ctrl. Formatting shortcuts apply in Edit mode.
+
 | Action | Shortcut |
 | --- | --- |
-| Switch between Source and Visual | `Ctrl+Shift+M` (Cmd+Shift+M on macOS) |
+| Open Source | `Ctrl+Shift+M` |
 | Enter Edit mode | Double-click in Preview |
-| Insert or edit link | `Ctrl+K` |
-| Inline code | `Ctrl+E` |
-| Bold / italic | `Ctrl+B` / `Ctrl+I` |
+| Undo / redo | `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` |
+| Cut / copy / paste | `Ctrl+X` / `Ctrl+C` / `Ctrl+V`, or right-click (pasted Markdown is rendered) |
+| Paste as plain text | `Ctrl+Shift+V` |
+| Select all | `Ctrl+A` |
+| Find | `Ctrl+F` |
 | Save | `Ctrl+S` |
+| Bold / italic / underline | `Ctrl+B` / `Ctrl+I` / `Ctrl+U` |
+| Strikethrough | `Ctrl+Shift+X` |
+| Inline code | `Ctrl+E` |
+| Insert or edit link | `Ctrl+K` |
+| Heading 1 / 2 / 3, paragraph | `Ctrl+Alt+1` / `2` / `3`, `Ctrl+Alt+0` |
+| Numbered / bulleted list | `Ctrl+Shift+7` / `Ctrl+Shift+8` |
+| Indent / outdent list item | `Tab` / `Shift+Tab` |
+| Next / previous table cell | `Tab` / `Shift+Tab` (adds a row after the last cell) |
+| Table cell below | `Enter` (adds a row at the end) |
 | Indent in a code block | `Tab` (inserts two spaces) |
 
 ## Commands

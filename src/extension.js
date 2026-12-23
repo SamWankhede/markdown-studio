@@ -40,24 +40,35 @@ class MarkdownEditorProvider {
       webview.postMessage({ type: 'update', text });
     });
 
-    const msgSub = webview.onDidReceiveMessage(async (msg) => {
+    // Handle messages strictly in order: an undo or save must not overtake an edit still being applied.
+    let queue = Promise.resolve();
+    const msgSub = webview.onDidReceiveMessage((msg) => {
+      queue = queue.then(() => handle(msg)).catch((err) => console.error('Markdown Studio:', err));
+    });
+    const handle = async (msg) => {
       switch (msg.type) {
         case 'ready':
           ready = true;
           postDocument();
           break;
         case 'edit': {
-          if (msg.text === document.getText()) return;
-          lastSynced = msg.text;
+          // The document normalizes inserted text to its own EOL; match it so the change isn't echoed back.
+          const eol = document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+          const text = msg.text.replace(/\r?\n/g, eol);
+          if (text === document.getText()) return;
+          lastSynced = text;
           const edit = new vscode.WorkspaceEdit();
           edit.replace(
             document.uri,
             new vscode.Range(0, 0, document.lineCount, 0),
-            msg.text
+            text
           );
           await vscode.workspace.applyEdit(edit);
           break;
         }
+        case 'readClipboard':
+          webview.postMessage({ type: 'clipboard', text: await vscode.env.clipboard.readText() });
+          break;
         case 'save':
           await document.save();
           break;
@@ -68,7 +79,7 @@ class MarkdownEditorProvider {
           await openLink(document, msg.href);
           break;
       }
-    });
+    };
 
     webviewPanel.onDidDispose(() => {
       changeSub.dispose();
@@ -100,22 +111,27 @@ class MarkdownEditorProvider {
 <div id="toolbar">
   <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
   <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-  <button data-cmd="strike" title="Strikethrough"><s>S</s></button>
-  <button data-cmd="code" title="Inline code">&lt;/&gt;</button>
+  <button data-cmd="strike" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button>
+  <button data-cmd="code" title="Inline code (Ctrl+E)">&lt;/&gt;</button>
   <span class="sep"></span>
-  <button data-cmd="h1" title="Heading 1">H1</button>
-  <button data-cmd="h2" title="Heading 2">H2</button>
-  <button data-cmd="h3" title="Heading 3">H3</button>
-  <button data-cmd="p" title="Paragraph">¶</button>
+  <button data-cmd="h1" title="Heading 1 (Ctrl+Alt+1)">H1</button>
+  <button data-cmd="h2" title="Heading 2 (Ctrl+Alt+2)">H2</button>
+  <button data-cmd="h3" title="Heading 3 (Ctrl+Alt+3)">H3</button>
+  <button data-cmd="p" title="Paragraph (Ctrl+Alt+0)">¶</button>
   <span class="sep"></span>
-  <button data-cmd="ul" title="Bulleted list">• List</button>
-  <button data-cmd="ol" title="Numbered list">1. List</button>
+  <button data-cmd="ul" title="Bulleted list (Ctrl+Shift+8)">• List</button>
+  <button data-cmd="ol" title="Numbered list (Ctrl+Shift+7)">1. List</button>
   <button data-cmd="quote" title="Quote">❝</button>
   <button data-cmd="pre" title="Code block">{ }</button>
   <button data-cmd="hr" title="Horizontal rule">―</button>
   <span class="sep"></span>
   <button data-cmd="link" title="Link (Ctrl+K)">Link</button>
   <button data-cmd="table" title="Insert table">Table</button>
+  <span class="sep table-only"></span>
+  <button data-cmd="rowAdd" class="table-only" title="Insert row below">+Row</button>
+  <button data-cmd="rowDel" class="table-only" title="Delete row">−Row</button>
+  <button data-cmd="colAdd" class="table-only" title="Insert column right">+Col</button>
+  <button data-cmd="colDel" class="table-only" title="Delete column">−Col</button>
   <span class="spacer"></span>
   <span id="modes">
     <button type="button" data-mode="preview" class="active" title="Rendered preview">Preview</button>
@@ -209,7 +225,7 @@ async function openFile(uri, fragment) {
 function activate(context) {
   context.subscriptions.push(
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, new MarkdownEditorProvider(context), {
-      webviewOptions: { retainContextWhenHidden: true },
+      webviewOptions: { retainContextWhenHidden: true, enableFindWidget: true },
       supportsMultipleEditorsPerDocument: false
     }),
     vscode.commands.registerCommand('markdownEditor.openPreview', () => switchActiveTab(VIEW_TYPE)),

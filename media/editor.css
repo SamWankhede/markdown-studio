@@ -38,6 +38,7 @@ body {
 #toolbar.preview-mode .sep,
 #toolbar.source-mode button[data-cmd],
 #toolbar.source-mode .sep { display: none; }
+#toolbar:not(.in-table) .table-only { display: none; }
 #modes { display: inline-flex; border: 1px solid var(--vscode-editorWidget-border, rgba(128,128,128,.45)); border-radius: 4px; overflow: hidden; }
 #modes button { border-radius: 0; min-width: 64px; }
 #modes button.active { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
